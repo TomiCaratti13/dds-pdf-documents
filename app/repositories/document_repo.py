@@ -21,11 +21,18 @@ class RepositoryBusyError(Exception):
 
 
 class DocumentRepository:
-    def __init__(self, db_path: str | None = None, *, storage: type[Storage] | None = None):
+    def __init__(
+        self,
+        db_path: str | None = None,
+        *,
+        storage: type[Storage] | None = None,
+        lock_timeout: float | None = None,
+    ):
         self._lock = Lock()
         self._memory_db = TinyDB(storage=storage) if storage is not None else None
         self._path = Path(db_path or settings.DB_PATH).resolve()
-        self._file_lock = FileLock(str(self._path) + ".lock", timeout=settings.DB_LOCK_TIMEOUT)
+        timeout = settings.DB_LOCK_TIMEOUT if lock_timeout is None else lock_timeout
+        self._file_lock = FileLock(str(self._path) + ".lock", timeout=timeout)
 
     @contextmanager
     def _transaction(self) -> Iterator[TinyDB]:
