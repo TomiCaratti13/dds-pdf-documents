@@ -2,10 +2,10 @@
 name = "dds-pdf-documents"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["fastapi", "uvicorn", "tinydb>=4.8.2", "filelock>=3.16", "pydantic-settings"]
+dependencies = ["fastapi", "uvicorn", "pymongo>=4.10", "pydantic-settings"]
 
 [dependency-groups]
-dev = ["httpx>=0.28", "pytest>=9", "pytest-asyncio>=1", "pypdf>=6"]
+dev = ["httpx>=0.28", "pytest>=9", "pytest-asyncio>=1", "mongomock>=4.3"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

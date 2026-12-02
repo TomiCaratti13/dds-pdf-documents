@@ -1,4 +1,4 @@
-"""Persistencia documental; recibe JSON y nunca recibe archivos PDF."""
+"""Persistencia documental sobre MongoDB; recibe JSON y nunca recibe archivos PDF."""
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
@@ -39,12 +39,16 @@ class DocumentInput(BaseModel):
 
 @app.exception_handler(RepositoryBusyError)
 async def busy(request, error):
-    return JSONResponse(status_code=503, content={"detail": "Base ocupada"}, headers={"Retry-After": "1"})
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Base de datos MongoDB temporalmente no disponible"},
+        headers={"Retry-After": "1"},
+    )
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "documents"}
+    return {"status": "ok", "service": "documents", "db": "mongodb"}
 
 
 @app.get("/documents/", response_model=list[DocumentResponse])
@@ -53,19 +57,7 @@ def listing(
     offset: int = Query(default=0, ge=0, description="Desplazamiento para paginación"),
     limit: int | None = Query(default=None, ge=1, le=500, description="Límite opcional de resultados"),
 ):
-    docs = repo.get_all()
-    if q:
-        needle = q.strip().lower()
-        docs = [
-            d
-            for d in docs
-            if needle in d.get("filename", "").lower() or needle in d.get("text", "").lower()
-        ]
-    if offset:
-        docs = docs[offset:]
-    if limit is not None:
-        docs = docs[:limit]
-    return docs
+    return repo.get_all(q=q, offset=offset, limit=limit)
 
 
 @app.get("/documents/{doc_id}", response_model=DocumentResponse)
